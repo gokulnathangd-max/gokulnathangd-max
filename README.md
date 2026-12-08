@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://githubusercontent.com" alt="Hallownest Developer Shrine" width="100%" />
+  <img src="./assets/" alt="Hallownest Developer Shrine" width="100%" />
 </p>
 
 ---
@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com!">
-    <img src="https://githubusercontent.com" alt="Sit and Rest at the Bench" />
+    <img src="./assets/" alt="Sit and Rest at the Bench" />
   </a>
 </p>
 
