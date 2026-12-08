@@ -25,9 +25,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          REPOS=$(gh api users/gokulnathangd-max --jq '.public_repos' || echo "16")
-          STARS=$(gh api users/gokulnathangd-max/repos --jq '[.[].stargazers_count] | add // 0' || echo "0")
-          PUSHES=$(gh api users/gokulnathangd-max/events/public --jq '[.[] | select(.type=="PushEvent")] | length' || echo "5")
+          REPOS=$(gh api users/gokulnathangd-max --jq ".public_repos" || echo "16")
+          STARS=$(gh api users/gokulnathangd-max/repos --jq "[.[].stargazers_count] | add // 0" || echo "0")
+          PUSHES=$(gh api users/gokulnathangd-max/events/public --jq "[.[] | select(.type==\"PushEvent\")] | length" || echo "5")
           REPO_COUNT=$REPOS STAR_COUNT=$STARS PUSH_COUNT=$PUSHES python scripts/generate_shrine.py
       - name: Commit updated PNG
         run: |
