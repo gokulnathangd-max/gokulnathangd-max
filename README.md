@@ -1,18 +1,5 @@
-<!-- HUD_START -->
-```text
-╔══════════════════════════════════════════════════════════════════════╗
-║                GOKULNATHAN // HALLOWNEST DEVELOPER SHRINE            ║
-╠══════════════════════════════════════════════════════════════════════╣
-║  SOUL VESSEL : [█████░░░░░] 50%                                    ║
-║  LIFEBLOOD   : 🩵 🩵 🩵 🩵 🩵                                       ║
-║  TREASURY    : 💎 2,525 GEO  (16 Repos • 0 Stars)                  ║
-║  STATUS      : 🪑 RESTING AT BENCH — Dirtmouth (12:33 AM IST)        ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
-<!-- HUD_END -->
-
 <p align="center">
-  <img src="./assets/" alt="Hallownest Developer Shrine" width="100%" />
+  <img src="./assets/shrine.png" alt="Hallownest Developer Shrine" width="100%" />
 </p>
 
 ---
@@ -21,8 +8,8 @@
 *Tired from traversing the repositories of GitHub? Sit by the lantern and leave your mark.*
 
 <p align="center">
-  <a href="https://github.com!">
-    <img src="./assets/" alt="Sit and Rest at the Bench" />
+  <a href="https://github.comgokulnathangd-max/gokulnathangd-max/issues/new?title=Bench%3A+Passing+through+Hallownest!&body=Leave+a+short+message+after+Bench%3A+in+the+title">
+    <img src="./assets/bench_btn.png" alt="Sit and Rest at the Bench" />
   </a>
 </p>
 
@@ -30,7 +17,7 @@
 | :--- | :--- | :--- |
 <!-- BENCH_LOGS_START -->
 
-| **[@gokulnathangd-max](https://github.com)** | _Lit the first lantern in Dirtmouth._ | `Dec 09, 2026` |
+| **[@gokulnathangd-max](https://github.comgokulnathangd-max)** | _Lit the first lantern in Dirtmouth._ | `Dec 09, 2026` |
 
 ---
 
