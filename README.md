@@ -1,3 +1,16 @@
+<!-- HUD_START -->
+```text
+╔══════════════════════════════════════════════════════════════════════╗
+║                GOKULNATHAN // HALLOWNEST DEVELOPER SHRINE            ║
+╠══════════════════════════════════════════════════════════════════════╣
+║  SOUL VESSEL : [█████░░░░░] 50%                                    ║
+║  LIFEBLOOD   : 🩵 🩵 🩵 🩵 🩵                                       ║
+║  TREASURY    : 💎 2,525 GEO  (16 Repos • 0 Stars)                  ║
+║  STATUS      : 🪑 RESTING AT BENCH — Dirtmouth (12:33 AM IST)        ║
+╚══════════════════════════════════════════════════════════════════════╝
+```
+<!-- HUD_END -->
+
 <p align="center">
   <img src="./assets/" alt="Hallownest Developer Shrine" width="100%" />
 </p>
