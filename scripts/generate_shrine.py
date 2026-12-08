@@ -1,12 +1,23 @@
 import os
 from datetime import datetime, timezone, timedelta
+from PIL import Image, ImageDraw, ImageFont
 
 CHARMS = [
-    ("Void Heart", "Python", 2, "#38bdf8"),
-    ("Quick Slash", "JavaScript", 3, "#2dd4bf"),
-    ("Shaman Stone", "React / Web", 2, "#818cf8"),
-    ("Wayward Compass", "Git & Linux", 1, "#34d399"),
+    ("Void Heart", "Python", 2, (56, 189, 248)),
+    ("Quick Slash", "JavaScript", 3, (45, 212, 191)),
+    ("Shaman Stone", "React / Web", 2, (129, 140, 248)),
+    ("Wayward Compass", "Git & Linux", 1, (52, 211, 153)),
 ]
+
+def load_font(size, bold=False):
+    paths = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+    ]
+    for p in paths:
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
 
 def get_chennai_status():
     ist = timezone(timedelta(hours=5, minutes=30))
@@ -14,133 +25,97 @@ def get_chennai_status():
     hour = now.hour
     time_str = now.strftime("%I:%M %p IST")
     if 0 <= hour < 7:
-        return "RESTING AT BENCH", f"Dirtmouth ({time_str})", "#38bdf8"
+        return "RESTING AT BENCH", f"Dirtmouth ({time_str})", (56, 189, 248)
     elif 7 <= hour < 19:
-        return "EXPLORING HALLOWNEST", f"City of Tears ({time_str})", "#2dd4bf"
+        return "EXPLORING HALLOWNEST", f"City of Tears ({time_str})", (45, 212, 191)
     else:
-        return "SOUL SANCTUM DEEP WORK", f"Crystal Peak ({time_str})", "#818cf8"
+        return "SOUL SANCTUM DEEP WORK", f"Crystal Peak ({time_str})", (129, 140, 248)
 
-def build_svg():
+def build_images():
     repos = int(os.environ.get("REPO_COUNT", "16") or 16)
     stars = int(os.environ.get("STAR_COUNT", "0") or 0)
     recent_pushes = int(os.environ.get("PUSH_COUNT", "5") or 5)
     status_title, location_str, accent = get_chennai_status()
 
+    W, H = 820, 295
+    img = Image.new("RGB", (W, H), (4, 7, 13))
+    draw = ImageDraw.Draw(img)
+
+    # Outer & Inner Borders
+    draw.rounded_rectangle([2, 2, W - 3, H - 3], radius=16, fill=(7, 13, 24), outline=(30, 41, 59), width=2)
+    draw.rounded_rectangle([10, 10, W - 11, H - 11], radius=12, outline=(15, 41, 66), width=1)
+
+    f_title = load_font(17, bold=True)
+    f_bold = load_font(13, bold=True)
+    f_reg = load_font(11, bold=False)
+    f_small = load_font(10, bold=False)
+
+    # Header
+    draw.text((W // 2, 28), "GOKULNATHAN // HALLOWNEST SHRINE", fill=(56, 189, 248), font=f_title, anchor="mm")
+    draw.line([180, 44, 640, 44], fill=(30, 41, 59), width=1)
+
+    # Soul Vessel
     soul_pct = min(100, max(35, recent_pushes * 10))
-    soul_height = int(68 * (soul_pct / 100))
-    soul_y = 36 + (68 - soul_height)
+    cx, cy, r = 82, 105, 36
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(5, 8, 17), outline=(56, 189, 248), width=3)
+    fill_h = int((r * 2 - 8) * (soul_pct / 100))
+    if fill_h > 0:
+        draw.pieslice([cx - r + 4, cy - r + 4, cx + r - 4, cy + r - 4], start=0, end=180, fill=(2, 132, 199))
+    draw.text((cx, cy), f"{soul_pct}%", fill=(255, 255, 255), font=f_bold, anchor="mm")
+    draw.text((cx, 155), "SOUL VESSEL", fill=(125, 211, 252), font=f_small, anchor="mm")
 
+    # 5 Lifeblood Masks
     filled_masks = min(5, max(3, (repos // 4) + 1))
-    geo_count = (repos * 150) + (stars * 500) + (recent_pushes * 25)
-
-    masks_svg = ""
     for i in range(5):
-        cx = 165 + (i * 42)
+        mx = 165 + (i * 42)
+        my = 82
         is_full = i < filled_masks
-        fill_color = "#e0f2fe" if is_full else "#0f172a"
-        stroke_color = "#38bdf8" if is_full else "#334155"
-        glow = 'filter="url(#glow)"' if is_full else ""
-        masks_svg += f"""
-        <g transform="translate({cx}, 48)" {glow}>
-          <path d="M0,-14 C10,-14 14,-4 12,8 C10,16 4,18 0,18 C-4,18 -10,16 -12,8 C-14,-4 -10,-14 0,-14 Z"
-                fill="{fill_color}" stroke="{stroke_color}" stroke-width="2"/>
-          <circle cx="-4" cy="2" r="2.3" fill="#050811"/>
-          <circle cx="4" cy="2" r="2.3" fill="#050811"/>
-        </g>
-        """
+        m_fill = (224, 242, 254) if is_full else (15, 23, 42)
+        m_out = (56, 189, 248) if is_full else (51, 65, 85)
+        draw.ellipse([mx - 12, my - 14, mx + 12, my + 16], fill=m_fill, outline=m_out, width=2)
+        draw.ellipse([mx - 6, my - 1, mx - 2, my + 4], fill=(5, 8, 17))
+        draw.ellipse([mx + 2, my - 1, mx + 6, my + 4], fill=(5, 8, 17))
 
-    charms_svg = ""
+    # Geo Counter
+    geo_count = (repos * 150) + (stars * 500) + (recent_pushes * 25)
+    gx, gy = 162, 128
+    draw.polygon([(gx, gy - 9), (gx + 8, gy), (gx, gy + 9), (gx - 8, gy)], fill=(226, 232, 240), outline=(56, 189, 248))
+    draw.text((180, gy), f"{geo_count:,} GEO", fill=(248, 250, 252), font=f_bold, anchor="lm")
+    draw.text((295, gy), f"({repos} REPOS | {stars} STARS)", fill=(100, 116, 139), font=f_reg, anchor="lm")
+
+    # Chennai Live Status Box
+    draw.rounded_rectangle([500, 66, 780, 142], radius=10, fill=(11, 17, 32), outline=accent, width=2)
+    draw.ellipse([515, 87, 525, 97], fill=accent)
+    draw.text((534, 92), status_title, fill=(248, 250, 252), font=f_bold, anchor="lm")
+    draw.text((518, 118), location_str, fill=(148, 163, 184), font=f_reg, anchor="lm")
+
+    # Section Divider
+    draw.text((42, 172), "EQUIPPED CHARMS // TECH LOADOUT", fill=(148, 163, 184), font=f_small, anchor="lm")
+    draw.line([285, 172, 778, 172], fill=(30, 41, 59), width=1)
+
+    # Charm Cards
     for idx, (cname, tech, notches, ccolor) in enumerate(CHARMS):
         bx = 42 + (idx * 185)
-        notch_dots = "".join(
-            f'<circle cx="{bx + 68 + (n * 12)}" cy="222" r="3.5" fill="{ccolor}"/>'
-            for n in range(notches)
-        )
-        charms_svg += f"""
-        <g>
-          <rect x="{bx}" y="145" width="170" height="88" rx="10" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
-          <circle cx="{bx + 30}" cy="182" r="16" fill="#050811" stroke="{ccolor}" stroke-width="2.5" filter="url(#glow)"/>
-          <polygon points="{bx+30},172 {bx+38},182 {bx+30},192 {bx+22},182" fill="{ccolor}"/>
-          <text x="{bx + 56}" y="177" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">{cname}</text>
-          <text x="{bx + 56}" y="195" fill="{ccolor}" font-family="Consolas, monospace" font-size="11">{tech}</text>
-          <text x="{bx + 14}" y="225" fill="#64748b" font-family="Consolas, monospace" font-size="10">NOTCHES</text>
-          {notch_dots}
-        </g>
-        """
-
-    shrine_svg = f"""<svg width="820" height="295" viewBox="0 0 820 295" xmlns="http://w3.org">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#04070d"/>
-      <stop offset="50%" stop-color="#091322"/>
-      <stop offset="100%" stop-color="#04070d"/>
-    </linearGradient>
-    <linearGradient id="soulGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#7dd3fc"/>
-      <stop offset="100%" stop-color="#0284c7"/>
-    </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-    <clipPath id="vesselClip">
-      <circle cx="82" cy="105" r="34"/>
-    </clipPath>
-  </defs>
-
-  <rect x="2" y="2" width="816" height="291" rx="16" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="2"/>
-  <rect x="10" y="10" width="800" height="275" rx="12" fill="none" stroke="#0f2942" stroke-width="1"/>
-
-  <!-- Built-in Header Title -->
-  <text x="410" y="36" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" letter-spacing="4">GOKULNATHAN // HALLOWNEST SHRINE</text>
-  <line x1="180" y1="46" x2="640" y2="46" stroke="#1e293b" stroke-width="1"/>
-
-  <g transform="translate(0, 35)">
-    <circle cx="82" cy="70" r="38" fill="#050811" stroke="#38bdf8" stroke-width="2.5" filter="url(#glow)"/>
-    <g clip-path="url(#vesselClip)">
-      <rect x="44" y="{soul_y}" width="76" height="{soul_height}" fill="url(#soulGrad)"/>
-    </g>
-    <circle cx="82" cy="70" r="34" fill="none" stroke="#bae6fd" stroke-width="1" opacity="0.6"/>
-    <text x="82" y="74" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="13" font-weight="bold">{soul_pct}%</text>
-    <text x="82" y="122" text-anchor="middle" fill="#7dd3fc" font-family="Consolas, monospace" font-size="10" letter-spacing="1">SOUL VESSEL</text>
-
-    {masks_svg}
-
-    <g transform="translate(152, 86)">
-      <polygon points="10,0 18,10 10,20 2,10" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1.5"/>
-      <text x="28" y="15" fill="#f8fafc" font-family="Consolas, monospace" font-size="16" font-weight="bold">{geo_count:,} GEO</text>
-      <text x="145" y="15" fill="#64748b" font-family="Consolas, monospace" font-size="11">({repos} REPOS • {stars} STARS)</text>
-    </g>
-
-    <g transform="translate(500, 34)">
-      <rect x="0" y="0" width="280" height="76" rx="10" fill="#0b1120" stroke="{accent}" stroke-width="1.5"/>
-      <circle cx="20" cy="26" r="5" fill="{accent}" filter="url(#glow)"/>
-      <text x="34" y="30" fill="#f8fafc" font-family="Consolas, monospace" font-size="12" font-weight="bold">{status_title}</text>
-      <text x="20" y="54" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">📍 {location_str}</text>
-    </g>
-
-    <text x="42" y="135" fill="#94a3b8" font-family="Consolas, monospace" font-size="11" letter-spacing="2">EQUIPPED CHARMS // TECH LOADOUT</text>
-    <line x1="295" y1="131" x2="778" y2="131" stroke="#1e293b" stroke-width="1"/>
-
-    {charms_svg}
-  </g>
-</svg>
-"""
-
-    bench_btn_svg = """<svg width="340" height="44" viewBox="0 0 340 44" xmlns="http://w3.org">
-  <rect x="2" y="2" width="336" height="40" rx="8" fill="#091322" stroke="#38bdf8" stroke-width="1.5"/>
-  <text x="170" y="27" text-anchor="middle" fill="#e0f2fe" font-family="Consolas, monospace" font-size="13" font-weight="bold" letter-spacing="1">🪑 SIT &amp; REST AT THE BENCH</text>
-</svg>
-"""
+        by = 185
+        draw.rounded_rectangle([bx, by, bx + 170, by + 88], radius=10, fill=(11, 17, 32), outline=(30, 41, 59), width=1)
+        draw.ellipse([bx + 14, by + 21, bx + 46, by + 53], fill=(5, 8, 17), outline=ccolor, width=2)
+        draw.polygon([(bx + 30, by + 27), (bx + 38, by + 37), (bx + 30, by + 47), (bx + 22, by + 37)], fill=ccolor)
+        draw.text((bx + 54, by + 31), cname, fill=(248, 250, 252), font=f_reg, anchor="lm")
+        draw.text((bx + 54, by + 48), tech, fill=ccolor, font=f_small, anchor="lm")
+        draw.text((bx + 14, by + 74), "NOTCHES", fill=(100, 116, 139), font=f_small, anchor="lm")
+        for n in range(notches):
+            nx = bx + 68 + (n * 12)
+            draw.ellipse([nx - 3, by + 71, nx + 3, by + 77], fill=ccolor)
 
     os.makedirs("assets", exist_ok=True)
-    with open("assets/shrine.svg", "w", encoding="utf-8") as f:
-        f.write(shrine_svg)
-    with open("assets/bench_btn.svg", "w", encoding="utf-8") as f:
-        f.write(bench_btn_svg)
+    img.save("assets/shrine.png")
+
+    # Bench Button PNG
+    btn = Image.new("RGB", (340, 44), (4, 7, 13))
+    bdraw = ImageDraw.Draw(btn)
+    bdraw.rounded_rectangle([2, 2, 337, 41], radius=8, fill=(9, 19, 34), outline=(56, 189, 248), width=2)
+    bdraw.text((170, 22), "SIT & REST AT THE BENCH", fill=(224, 242, 254), font=f_bold, anchor="mm")
+    btn.save("assets/bench_btn.png")
 
 if __name__ == "__main__":
-    build_svg()
+    build_images()
