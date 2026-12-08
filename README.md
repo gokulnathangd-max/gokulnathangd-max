@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/shrine.svg" alt="Hallownest Developer Shrine" width="100%" />
+  <img src="https://githubusercontent.com" alt="Hallownest Developer Shrine" width="100%" />
 </p>
 
 ---
@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com!">
-    <img src="./assets/bench_btn.svg" alt="Sit and Rest at the Bench" />
+    <img src="https://githubusercontent.com" alt="Sit and Rest at the Bench" />
   </a>
 </p>
 
@@ -17,7 +17,7 @@
 | :--- | :--- | :--- |
 <!-- BENCH_LOGS_START -->
 
-| <img src='https://github.com' width='24'/> **[@gokulnathangd-max](https://github.com)** | _Lit the first lantern in Dirtmouth._ | `Dec 09, 2026` |
+| **[@gokulnathangd-max](https://github.com)** | _Lit the first lantern in Dirtmouth._ | `Dec 09, 2026` |
 
 ---
 
