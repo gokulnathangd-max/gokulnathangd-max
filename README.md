@@ -8,7 +8,7 @@
 *Tired from traversing the repositories of GitHub? Sit by the lantern and leave your mark.*
 
 <p align="center">
-  <a href="https://github.comgokulnathangd-max/gokulnathangd-max/issues/new?title=Bench%3A+Passing+through+Hallownest!&body=Leave+a+short+message+after+Bench%3A+in+the+title">
+  <a href="https://https://github.com/gokulnathangd-max/issues/new?title=Bench%3A+Passing+through+Hallownest!&body=Leave+a+short+message+after+Bench%3A+in+the+title">
     <img src="./assets/bench_btn.png" alt="Sit and Rest at the Bench" />
   </a>
 </p>
@@ -17,7 +17,7 @@
 | :--- | :--- | :--- |
 <!-- BENCH_LOGS_START -->
 
-| **[@gokulnathangd-max](https://github.comgokulnathangd-max)** | _Lit the first lantern in Dirtmouth._ | `Dec 09, 2026` |
+| **[@gokulnathangd-max](https://https://github.com)** | _Lit the first lantern in Dirtmouth._ | `Dec 09, 2026` |
 
 ---
 
