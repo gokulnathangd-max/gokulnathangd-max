@@ -1,43 +1,31 @@
-name: Bench Guestbook
+name: Update Hallownest Shrine
 
 on:
-  issues:
-    types: [opened]
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
-  sign_bench:
-    if: startsWith(github.event.issue.title, 'Bench:')
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Update README Bench
+      - name: Fetch Stats & Generate Shrine SVG
         env:
-          GUEST_USER: ${{ github.event.issue.user.login }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
-        run: python scripts/update_bench.py
-      - name: Commit Guestbook
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config user.name "Dirtmouth Bench"
+          REPOS=$(gh api users/gokulnathangd-max --jq '.public_repos' || echo "1")
+          STARS=$(gh api users/gokulnathangd-max/repos --jq '[.[].stargazers_count] | add // 0' || echo "0")
+          PUSHES=$(gh api users/gokulnathangd-max/events/public --jq '[.[] | select(.type=="PushEvent")] | length' || echo "3")
+          REPO_COUNT=$REPOS STAR_COUNT=$STARS PUSH_COUNT=$PUSHES python scripts/generate_shrine.py
+      - name: Commit updated SVG
+        run: |
+          git config user.name "Knight of Hallownest"
           git config user.email "actions@github.com"
-          git add README.md
-          git diff --quiet && git diff --staged --quiet || (git commit -m "🪑 New traveler rested at the bench" && git push)
-      - name: Thank & Close Issue
-        uses: actions/github-script@v7
-        with:
-          script: |
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: "🪑 *You rested at the bench. Your presence has been etched into the Hallownest Shrine!*"
-            });
-            await github.rest.issues.update({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              state: "closed"
-            });
+          git add assets/shrine.svg
+          git diff --quiet && git diff --staged --quiet || (git commit -m "⚔️ Refill Soul Vessel" && git push)

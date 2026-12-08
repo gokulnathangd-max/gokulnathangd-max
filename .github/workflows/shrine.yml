@@ -1,27 +1,43 @@
-name: Update Hallownest Shrine
+name: Bench Guestbook
 
 on:
-  schedule:
-    - cron: "0 */3 * * *"
-  workflow_dispatch:
-  push:
-    branches: [main]
+  issues:
+    types: [opened]
 
 jobs:
-  build:
+  sign_bench:
+    if: startsWith(github.event.issue.title, 'Bench:')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Generate Shrine SVG
+      - name: Update README Bench
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/generate_shrine.py
-      - name: Commit updated SVG
+          GUEST_USER: ${{ github.event.issue.user.login }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python scripts/update_bench.py
+      - name: Commit Guestbook
         run: |
-          git config user.name "Knight of Hallownest"
+          git config user.name "Dirtmouth Bench"
           git config user.email "actions@github.com"
-          git add assets/shrine.svg
-          git diff --quiet && git diff --staged --quiet || (git commit -m "⚔️ Refill Soul Vessel" && git push)
+          git add README.md
+          git diff --quiet && git diff --staged --quiet || (git commit -m "🪑 New traveler rested at the bench" && git push)
+      - name: Thank & Close Issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: "🪑 *You rested at the bench. Your presence has been etched into the Hallownest Shrine!*"
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: "closed"
+            });
