@@ -4,9 +4,8 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 
 USERNAME = "gokulnathangd-max"
-TOKEN = os.environ.get("GITHUB_TOKEN", "")
+TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 
-# Customize your 4 Equipped Charms here (Name, Tech, Notch Cost, Hex Color)
 CHARMS = [
     ("Void Heart", "Python", 2, "#38bdf8"),
     ("Quick Slash", "JavaScript", 3, "#2dd4bf"),
@@ -14,28 +13,31 @@ CHARMS = [
     ("Wayward Compass", "Git & Linux", 1, "#34d399"),
 ]
 
+def get_json(url, headers):
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=15) as res:
+        return json.loads(res.read().decode("utf-8"))
+
 def fetch_github_stats():
-    headers = {"User-Agent": "Hallownest-Shrine"}
+    headers = {
+        "User-Agent": "Hallownest-Shrine",
+        "Accept": "application/vnd.github+json"
+    }
     if TOKEN:
         headers["Authorization"] = f"Bearer {TOKEN}"
 
-    req = urllib.request.Request(f"https://github.com{USERNAME}", headers=headers)
-    with urllib.request.urlopen(req) as res:
-        user_data = json.loads(res.read().decode())
+    try:
+        user_data = get_json(f"https://github.com{USERNAME}", headers)
+        repos = get_json(f"https://github.com{USERNAME}/repos?per_page=100", headers)
+        events = get_json(f"https://github.com{USERNAME}/events/public?per_page=100", headers)
 
-    req_repos = urllib.request.Request(f"https://github.com{USERNAME}/repos?per_page=100", headers=headers)
-    with urllib.request.urlopen(req_repos) as res:
-        repos = json.loads(res.read().decode())
-
-    total_stars = sum(r.get("stargazers_count", 0) for r in repos)
-    public_repos = user_data.get("public_repos", 0)
-
-    req_events = urllib.request.Request(f"https://github.com{USERNAME}/events/public?per_page=100", headers=headers)
-    with urllib.request.urlopen(req_events) as res:
-        events = json.loads(res.read().decode())
-
-    push_events = sum(1 for e in events if e.get("type") == "PushEvent")
-    return public_repos, total_stars, push_events
+        total_stars = sum(r.get("stargazers_count", 0) for r in repos)
+        public_repos = user_data.get("public_repos", len(repos))
+        push_events = sum(1 for e in events if e.get("type") == "PushEvent")
+        return public_repos, total_stars, push_events
+    except Exception as e:
+        print(f"API notice: {e}")
+        return 1, 0, 3
 
 def get_chennai_status():
     ist = timezone(timedelta(hours=5, minutes=30))
@@ -53,12 +55,10 @@ def build_svg():
     repos, stars, recent_pushes = fetch_github_stats()
     status_title, location_str, accent = get_chennai_status()
 
-    # Soul fill percentage (0 to 100) based on recent activity
     soul_pct = min(100, max(25, recent_pushes * 8))
     soul_height = int(68 * (soul_pct / 100))
     soul_y = 36 + (68 - soul_height)
 
-    # Masks filled (1 to 5) based on repos & activity
     filled_masks = min(5, max(2, (repos // 2) + (1 if recent_pushes > 0 else 0)))
     geo_count = (repos * 150) + (stars * 500) + (recent_pushes * 25)
 
@@ -89,7 +89,7 @@ def build_svg():
         <g>
           <rect x="{bx}" y="145" width="170" height="88" rx="10" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
           <circle cx="{bx + 30}" cy="182" r="16" fill="#050811" stroke="{ccolor}" stroke-width="2.5" filter="url(#glow)"/>
-          <polygon points="{bx+30},{172} {bx+38},{182} {bx+30},{192} {bx+22},{182}" fill="{ccolor}"/>
+          <polygon points="{bx+30},172 {bx+38},182 {bx+30},192 {bx+22},182" fill="{ccolor}"/>
           <text x="{bx + 56}" y="177" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">{cname}</text>
           <text x="{bx + 56}" y="195" fill="{ccolor}" font-family="Consolas, monospace" font-size="11">{tech}</text>
           <text x="{bx + 14}" y="225" fill="#64748b" font-family="Consolas, monospace" font-size="10">NOTCHES</text>
@@ -120,11 +120,9 @@ def build_svg():
     </clipPath>
   </defs>
 
-  <!-- Outer Frame -->
   <rect x="2" y="2" width="816" height="256" rx="16" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="2"/>
   <rect x="10" y="10" width="800" height="240" rx="12" fill="none" stroke="#0f2942" stroke-width="1"/>
 
-  <!-- Soul Vessel -->
   <circle cx="82" cy="70" r="38" fill="#050811" stroke="#38bdf8" stroke-width="2.5" filter="url(#glow)"/>
   <g clip-path="url(#vesselClip)">
     <rect x="44" y="{soul_y}" width="76" height="{soul_height}" fill="url(#soulGrad)"/>
@@ -133,17 +131,14 @@ def build_svg():
   <text x="82" y="74" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="13" font-weight="bold">{soul_pct}%</text>
   <text x="82" y="122" text-anchor="middle" fill="#7dd3fc" font-family="Consolas, monospace" font-size="10" letter-spacing="1">SOUL VESSEL</text>
 
-  <!-- Masks (Commit / Repo Vitality) -->
   {masks_svg}
 
-  <!-- Geo Counter -->
   <g transform="translate(152, 86)">
     <polygon points="10,0 18,10 10,20 2,10" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1.5"/>
     <text x="28" y="15" fill="#f8fafc" font-family="Consolas, monospace" font-size="16" font-weight="bold">{geo_count:,} GEO</text>
     <text x="145" y="15" fill="#64748b" font-family="Consolas, monospace" font-size="11">({repos} REPOS • {stars} STARS)</text>
   </g>
 
-  <!-- Live Bench / Explorer Status -->
   <g transform="translate(500, 34)">
     <rect x="0" y="0" width="280" height="76" rx="10" fill="#0b1120" stroke="{accent}" stroke-width="1.5"/>
     <circle cx="20" cy="26" r="5" fill="{accent}" filter="url(#glow)"/>
@@ -151,11 +146,9 @@ def build_svg():
     <text x="20" y="54" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">📍 {location_str}</text>
   </g>
 
-  <!-- Section Divider -->
   <text x="42" y="135" fill="#94a3b8" font-family="Consolas, monospace" font-size="11" letter-spacing="2">EQUIPPED CHARMS // TECH LOADOUT</text>
   <line x1="295" y1="131" x2="778" y2="131" stroke="#1e293b" stroke-width="1"/>
 
-  <!-- Charm Cards -->
   {charms_svg}
 </svg>
 """
