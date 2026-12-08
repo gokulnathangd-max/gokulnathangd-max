@@ -1,6 +1,13 @@
 import os
+import sys
+import subprocess
 from datetime import datetime, timezone, timedelta
-from PIL import Image, ImageDraw, ImageFont
+
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pillow"])
+    from PIL import Image, ImageDraw, ImageFont
 
 CHARMS = [
     ("Void Heart", "Python", 2, (56, 189, 248)),
