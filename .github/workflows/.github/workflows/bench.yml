@@ -1,0 +1,43 @@
+name: Bench Guestbook
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  sign_bench:
+    if: startsWith(github.event.issue.title, 'Bench:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Update README Bench
+        env:
+          GUEST_USER: ${{ github.event.issue.user.login }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python scripts/update_bench.py
+      - name: Commit Guestbook
+        run: |
+          git config user.name "Dirtmouth Bench"
+          git config user.email "actions@github.com"
+          git add README.md
+          git diff --quiet && git diff --staged --quiet || (git commit -m "🪑 New traveler rested at the bench" && git push)
+      - name: Thank & Close Issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: "🪑 *You rested at the bench. Your presence has been etched into the Hallownest Shrine!*"
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: "closed"
+            });

@@ -1,0 +1,27 @@
+name: Update Hallownest Shrine
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generate Shrine SVG
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/generate_shrine.py
+      - name: Commit updated SVG
+        run: |
+          git config user.name "Knight of Hallownest"
+          git config user.email "actions@github.com"
+          git add assets/shrine.svg
+          git diff --quiet && git diff --staged --quiet || (git commit -m "⚔️ Refill Soul Vessel" && git push)
